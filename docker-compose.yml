@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: afl2
+      MYSQL_USER: afl2_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - afl2_net
+  auth:
+    build: ./auth
+    environment:
+      DB_HOST: db
+      DB_NAME: afl2
+      DB_USER: afl2_user
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      - db
+    networks:
+      - afl2_net
+
+  web1:
+    build: ./web
+    image: afl2-web:local
+    environment:
+      AUTH_URL: http://auth:5000
+      SECRET_KEY: ${SECRET_KEY}
+      INSTANCE_NAME: web1
+    depends_on:
+      - auth
+    networks:
+      - afl2_net
+
+  web2:
+    image: afl2-web:local
+    pull_policy: never
+    environment:
+      AUTH_URL: http://auth:5000
+      SECRET_KEY: ${SECRET_KEY}
+      INSTANCE_NAME: web2
+    depends_on:
+      - auth
+    networks:
+      - afl2_net
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "127.0.0.1:8083:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web1
+      - web2
+    networks:
+      - afl2_net
+
+volumes:
+  mysql_data:
+
+networks:
+  afl2_net:
+    driver: bridge

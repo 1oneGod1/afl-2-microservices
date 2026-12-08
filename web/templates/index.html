@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>AFL-2 Microservices</title>
+</head>
+<body>
+    {% if page == "dashboard" %}
+        <h1>Selamat datang, {{ username }}!</h1>
+        <p>Container web: {{ instance }}</p>
+        <form method="post" action="{{ url_for('logout') }}">
+            <button type="submit">Keluar</button>
+        </form>
+    {% else %}
+        <h1>{{ "Daftar" if page == "register" else "Login" }}</h1>
+        {% if request.args.get("registered") %}
+            <p>Registrasi berhasil. Silakan login.</p>
+        {% endif %}
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <form method="post">
+            <p><label>Username <input name="username" maxlength="80" required></label></p>
+            <p><label>Password <input name="password" type="password" required></label></p>
+            {% if page == "register" %}
+                <p><label>Konfirmasi password
+                    <input name="confirm_password" type="password" required>
+                </label></p>
+            {% endif %}
+            <button type="submit">{{ "Daftar" if page == "register" else "Login" }}</button>
+        </form>
+        {% if page == "register" %}
+            <p><a href="{{ url_for('login') }}">Sudah punya akun? Login</a></p>
+        {% else %}
+            <p><a href="{{ url_for('register') }}">Daftar akun</a></p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
